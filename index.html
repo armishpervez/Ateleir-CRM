@@ -903,8 +903,8 @@ const DATA = {"meta":{"source":"Sample data in TheLook eCommerce format","is_sam
     count.textContent = "Loading live customers…";
     try {
       const [cr, or] = await Promise.all([
-        fetch("http://127.0.0.1:8000/api/customers?limit=500", {headers:{Accept:"application/json"}}),
-        fetch("http://127.0.0.1:8000/api/orders", {headers:{Accept:"application/json"}})
+        fetch("https://ateleir-crm-production.up.railway.app/api/customers?limit=500", {headers:{Accept:"application/json"}}),
+        fetch("https://ateleir-crm-production.up.railway.app/api/orders", {headers:{Accept:"application/json"}})
       ]);
       if (!cr.ok || !or.ok) throw new Error(`API response ${cr.status}/${or.status}`);
       const [customers, orders] = await Promise.all([cr.json(), or.json()]);
@@ -970,7 +970,7 @@ const DATA = {"meta":{"source":"Sample data in TheLook eCommerce format","is_sam
   }
   let liveTouchpoints=[];
   async function loadLiveTouchpoints(customerId) {
-    const url="http://127.0.0.1:8000/api/touchpoints"+(customerId?`?customer_id=${encodeURIComponent(customerId)}`:"");
+    const url="https://ateleir-crm-production.up.railway.app/api/touchpoints"+(customerId?`?customer_id=${encodeURIComponent(customerId)}`:"");
     const r=await fetch(url,{headers:{Accept:"application/json"}}); if(!r.ok) throw new Error(`Touchpoints API ${r.status}`); return await r.json();
   }
   async function activity() {
@@ -997,14 +997,14 @@ const DATA = {"meta":{"source":"Sample data in TheLook eCommerce format","is_sam
       e.preventDefault(); const note=$("#logNote").value.trim(); if(!note)return;
       const payload={customer_id:c.id,channel:$("#logChannel").value,interaction_type:$("#logType").value,note,follow_up_status:"Open"};
       const btn=$("#logForm button[type=submit]");btn.disabled=true;btn.textContent="Saving…";
-      try{const r=await fetch("http://127.0.0.1:8000/api/touchpoints",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(payload)});if(!r.ok)throw new Error(await r.text());toast("Touchpoint saved to Atelier database");await activity();}
+      try{const r=await fetch("https://ateleir-crm-production.up.railway.app/api/touchpoints",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(payload)});if(!r.ok)throw new Error(await r.text());toast("Touchpoint saved to Atelier database");await activity();}
       catch(err){toast("Could not save touchpoint. Please try again.");console.error(err);btn.disabled=false;btn.textContent="Save touchpoint";}
     });
   }
 
   // ---------- LIVE PERSONALIZED MESSAGES ----------
   let liveProducts=[];
-  async function loadLiveProducts(){const r=await fetch("http://127.0.0.1:8000/api/products",{headers:{Accept:"application/json"}});if(!r.ok)throw new Error(`Products API ${r.status}`);return await r.json();}
+  async function loadLiveProducts(){const r=await fetch("https://ateleir-crm-production.up.railway.app/api/products",{headers:{Accept:"application/json"}});if(!r.ok)throw new Error(`Products API ${r.status}`);return await r.json();}
   function makeLiveDraft(c){
     const first=(c.first||c.name||"there").split(" ")[0];
     if(!c.consent_marketing) return {title:"Service message only",channel:c.preferred_channel||"Not set",offer:"No promotional offer — marketing consent not recorded",message:`Hello ${first}, thank you for being part of Atelier. If you need help with an order, sizing or an exchange, simply reply to this message.`};
@@ -1064,7 +1064,7 @@ const DATA = {"meta":{"source":"Sample data in TheLook eCommerce format","is_sam
 
   let productCache=[], editingProduct=null;
   async function productApi(path, options={}) {
-    const response=await fetch("http://127.0.0.1:8000"+path,{...options,headers:{"Content-Type":"application/json",Accept:"application/json",...(options.headers||{})}});
+    const response=await fetch("https://ateleir-crm-production.up.railway.app"+path,{...options,headers:{"Content-Type":"application/json",Accept:"application/json",...(options.headers||{})}});
     const data=await response.json().catch(()=>({}));
     if(!response.ok) throw new Error(data.detail||"Product request failed");
     return data;
@@ -1258,10 +1258,10 @@ const DATA = {"meta":{"source":"Sample data in TheLook eCommerce format","is_sam
     const sub = $("#homeSub");
     try {
       const [dr, cr, or, pr] = await Promise.all([
-        fetch("http://127.0.0.1:8000/api/dashboard", {headers:{Accept:"application/json"}}),
-        fetch("http://127.0.0.1:8000/api/customers?limit=500", {headers:{Accept:"application/json"}}),
-        fetch("http://127.0.0.1:8000/api/orders", {headers:{Accept:"application/json"}}),
-        fetch("http://127.0.0.1:8000/api/products", {headers:{Accept:"application/json"}})
+        fetch("https://ateleir-crm-production.up.railway.app/api/dashboard", {headers:{Accept:"application/json"}}),
+        fetch("https://ateleir-crm-production.up.railway.app/api/customers?limit=500", {headers:{Accept:"application/json"}}),
+        fetch("https://ateleir-crm-production.up.railway.app/api/orders", {headers:{Accept:"application/json"}}),
+        fetch("https://ateleir-crm-production.up.railway.app/api/products", {headers:{Accept:"application/json"}})
       ]);
       if (![dr,cr,or,pr].every(r=>r.ok)) throw new Error("One or more dashboard APIs returned an error.");
       const [live, customers, orders, products] = await Promise.all([dr.json(),cr.json(),or.json(),pr.json()]);
